@@ -261,16 +261,16 @@ func (f *Gophorward) RemoveSessionsByUserID(userID UserID) bool {
 	return len(tokenKeysForRemove) == 0
 }
 
-func (f *Gophorward) GetFistMatchedSession(tokens ...string) (*Session, bool) {
+func (f *Gophorward) GetFistMatchedSession(tokens ...Token) (Session, bool) {
 	//f.tokenLocker.Lock()
 	//defer f.tokenLocker.Unlock()
 
 	for _, token := range tokens {
-		if t, ok := f.sessionMap[Token(token)]; ok {
-			return &t, ok
+		if t, ok := f.sessionMap[token]; ok {
+			return t, ok
 		}
 	}
-	return nil, false
+	return Session{}, false
 }
 
 func (f *Gophorward) GetSession(token Token) (Session, bool) {
@@ -496,7 +496,9 @@ func (f *Gophorward) Serve() error {
 					return
 				}
 
-				session, ok := f.GetFistMatchedSession(tokens...)
+				session, ok := f.GetFistMatchedSession(CastSlice(tokens, func(s string) Token {
+					return Token(s)
+				})...)
 				if !ok || time.Now().After(session.ExpireAt) {
 					f.endWith401(writer, request)
 					return

@@ -140,3 +140,11 @@ func DeleteThroughCookieHeaderQuery(request *http.Request, key string) error {
 
 	return nil
 }
+
+func CastSlice[T any, E any](v []T, f func(T) E) []E {
+	out := make([]E, len(v))
+	for i, x := range v {
+		out[i] = f(x)
+	}
+	return out
+}
